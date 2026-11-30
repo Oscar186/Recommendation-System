@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pandas as pd
@@ -362,3 +361,5 @@ class DataValidator:
             issue["severity"] == "ERROR"
             for issue in self.issues
         )
+
+    
