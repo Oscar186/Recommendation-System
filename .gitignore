@@ -20,3 +20,6 @@ data/processed/*
 
 # Model artifacts
 artifacts/*
+
+#pytests
+.pytest.ini
