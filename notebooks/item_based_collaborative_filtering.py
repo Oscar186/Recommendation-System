@@ -123,7 +123,6 @@ def similarity_matrix(movie_names, matrix):
 
 item_similarity_matrix = similarity_matrix(movie_names,user_item_matrix)
 
-
 def find_similar_movies(movie_title, item_similarity_matrix, top_k=3):
 
     #     Check whether movie_title exists in the matrix; raise a ValueError if it doesn't.
@@ -150,8 +149,6 @@ def find_similar_movies(movie_title, item_similarity_matrix, top_k=3):
     value =  most_similar_user(movie_title, item_similarity_matrix)
 
     return value
-
-
 
 def predict_item_rating(target_user, target_movie, user_item_matrix, item_similarity_matrix):
 

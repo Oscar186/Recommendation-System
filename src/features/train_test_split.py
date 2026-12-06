@@ -32,7 +32,6 @@ class TemporalTrainTestSplitter:
         ).any():
             raise ValueError("Duplicate user-movie interactions found.")
 
-        # Every user must have at least two interactions
         user_counts = ratings.groupby("userId").size()
 
         if (user_counts < 2).any():
@@ -40,24 +39,21 @@ class TemporalTrainTestSplitter:
                 "Every user must have at least two interactions."
             )
 
-        # Sort chronologically for each user.
-        # movieId provides deterministic ordering when timestamps tie.
+        # Deterministic ordering, including tied timestamps.
         ordered = ratings.sort_values(
             by=["userId", "timestamp", "movieId"],
             ascending=True,
             kind="mergesort"
         )
 
-        # Hold out the latest interaction of each user
-        latest_timestamp = ordered.groupby(
-            "userId"
-        )["timestamp"].transform("max")
+        # Select exactly one final interaction per user.
+        test_indices = ordered.groupby(
+            "userId",
+            sort=False
+        ).tail(1).index
 
-        test = ordered[
-            ordered["timestamp"] == latest_timestamp]
-
-        # All earlier interactions become training data
-        train = ordered.drop(index=test.index)
+        test = ordered.loc[test_indices]
+        train = ordered.drop(index=test_indices)
 
         return (
             train.reset_index(drop=True),
