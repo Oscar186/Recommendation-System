@@ -11,20 +11,22 @@ from src.recommendation.content_based.content_based_pipeline import (
 def datasets():
 
     movies = pd.DataFrame({
-        "movieId": [10, 20, 30, 40, 50],
+        "movieId": [10, 20, 30, 40, 50,60],
         "title": [
             "Action Adventure",
             "Action Hero",
             "Comedy Fun",
             "Adventure Journey",
-            "Romance Love"
+            "Romance Love",
+            "Comedy Sequel"
         ],
         "genres": [
             "Action|Adventure",
             "Action",
             "Comedy",
             "Adventure",
-            "Romance"
+            "Romance",
+            "Comedy"
         ]
     })
 
@@ -209,3 +211,61 @@ def test_pipeline_must_be_fitted():
             ratings=ratings,
             user_id=1
         )
+
+def test_positive_ratings_favor_matching_content(
+    fitted_pipeline
+):
+    ratings = pd.DataFrame({
+        "userId": [1],
+        "movieId": [10],
+        "rating": [5.0]
+    })
+
+    result = fitted_pipeline.recommend_for_user(
+        ratings=ratings,
+        user_id=1,
+        top_n=5
+    )
+
+    scores = result.set_index("movieId")["similarity"]
+
+    assert scores[20] > scores[50]
+    assert scores[40] > scores[50]
+
+def test_negative_ratings_reduce_matching_content_score(
+    fitted_pipeline
+):
+    ratings = pd.DataFrame({
+        "userId": [1],
+        "movieId": [30],
+        "rating": [1.0]
+    })
+
+    result = fitted_pipeline.recommend_for_user(
+        ratings=ratings,
+        user_id=1,
+        top_n=5
+    )
+
+    scores = result.set_index("movieId")["similarity"]
+
+    assert scores[60] < scores[50]
+
+def test_unknown_movie_ids_are_ignored(
+    fitted_pipeline
+):
+    ratings = pd.DataFrame({
+        "userId": [1, 1],
+        "movieId": [10, 99999],
+        "rating": [5.0, 4.0]
+    })
+
+    result = fitted_pipeline.recommend_for_user(
+        ratings=ratings,
+        user_id=1,
+        top_n=5
+    )
+
+    assert not result.empty
+    assert 10 not in result["movieId"].values
+
