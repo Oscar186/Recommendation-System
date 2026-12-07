@@ -93,7 +93,7 @@ def service(mock_pipeline, monkeypatch):
     # Replace the real engine constructor for service unit tests.
     monkeypatch.setattr(
         "src.recommendation.recommendation_service.HybridRecommender",
-        lambda training_pipeline: hybrid_model,
+        lambda **kwargs: hybrid_model,
     )
 
     recommendation_service = RecommendationService(mock_pipeline)

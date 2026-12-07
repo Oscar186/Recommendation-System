@@ -9,10 +9,12 @@ class RecommendationService:
     Unified interface for the trained recommendation models.
 
     Supports:
-    1. Hybrid personalized recommendations for known users.
-    2. Popularity fallback for unknown users.
-    3. Similar movie recommendations.
-    4. General popular movie recommendations.
+    1. Popularity fallback for users without rating history.
+    2. Hybrid recommendations for users with limited history.
+    3. Stronger personalized hybrid recommendations for
+       users with sufficient history.
+    4. Similar movie recommendations.
+    5. General popular movie recommendations.
 
     All returned movie IDs are original MovieLens IDs.
     """
@@ -24,7 +26,13 @@ class RecommendationService:
         "source",
     ]
 
-    def __init__(self, training_pipeline):
+    def __init__(
+        self,
+        training_pipeline,
+        min_history_for_strong_personalization=10,
+        limited_history_weights=None,
+        strong_history_weights=None,
+    ):
 
         if not getattr(training_pipeline, "is_fitted", False):
             raise RuntimeError(
@@ -35,7 +43,12 @@ class RecommendationService:
 
         # Main personalized recommendation engine.
         self.hybrid_model = HybridRecommender(
-            training_pipeline=training_pipeline
+            training_pipeline=training_pipeline,
+            min_history_for_strong_personalization=(
+                min_history_for_strong_personalization
+            ),
+            limited_history_weights=limited_history_weights,
+            strong_history_weights=strong_history_weights,
         )
 
         # Retain these models for the existing public methods.
@@ -80,11 +93,16 @@ class RecommendationService:
 
     def recommend_for_user(self, user_id, top_n=10):
         """
-        Generate personalized recommendations through the
-        hybrid recommendation engine.
+        Generate recommendations using the user's rating history.
 
-        Known users receive hybrid recommendations.
-        Unknown users receive the hybrid engine's popularity fallback.
+        No history:
+            Popularity fallback.
+
+        Limited history:
+            Hybrid with personalized content and popularity.
+
+        Sufficient history:
+            Hybrid with stronger personalization.
         """
 
         self._validate_top_n(top_n)
