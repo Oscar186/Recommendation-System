@@ -1,3 +1,0 @@
-dataset,rule,count,severity
-movies,duplicate_movie_titles,5,WARNING
-links,missing_tmdb_ids,8,WARNING

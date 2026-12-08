@@ -3,13 +3,6 @@ import pandas as pd
 
 from src.data.pipeline import run_pipeline
 
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-CONTRACT_PATH = (
-    PROJECT_ROOT / "configs" / "data_contract.yaml"
-)
 
 def test_ingestion_validation_report(tmp_path):
 
@@ -48,7 +41,7 @@ def test_ingestion_validation_report(tmp_path):
 
     contract_path = (
         __import__("pathlib").Path(__file__).resolve().parents[1]
-        / "configs" / "data_contract.yaml"
+        / "src" / "configs" / "data_contract.yaml"
     )
 
     report_path = tmp_path / "reports" / "validation.csv"

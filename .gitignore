@@ -26,6 +26,3 @@ artifacts/*
 
 #docker_practice
 docker-practice/*
-
-# Serialized recommendation models
-models/*.joblib

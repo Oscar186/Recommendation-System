@@ -1,30 +1,62 @@
+import pandas as pd 
+import pytest 
 
-from pathlib import Path
+@pytest.fixture
+def sample_datasets():
 
-import pytest
+    ratings = pd.DataFrame({
+        "userId": [
+            1, 1, 1,
+            2, 2, 2,
+            3, 3, 3
+        ],
+        "movieId": [
+            10, 20, 30,
+            10, 20, 40,
+            10, 30, 40
+        ],
+        "rating": [
+            5.0, 4.0, 3.0,
+            4.0, 5.0, 3.0,
+            5.0, 4.0, 3.0
+        ],
+        "timestamp": [
+            100, 200, 300,
+            110, 210, 310,
+            120, 220, 320
+        ]
+    })
 
-from src.data.pipeline import run_pipeline
+    movies = pd.DataFrame({
+        "movieId": [10, 20, 30, 40, 50],
+        "title": [
+            "Action Movie",
+            "Comedy Movie",
+            "Drama Movie",
+            "Adventure Movie",
+            "Science Fiction Movie"
+        ],
+        "genres": [
+            "Action|Adventure",
+            "Comedy",
+            "Drama",
+            "Adventure|Fantasy",
+            "Sci-Fi"
+        ]
+    })
 
+    tags = pd.DataFrame({
+        "movieId": [10, 20, 30, 40],
+        "tag": [
+            "hero",
+            "funny",
+            "emotional",
+            "journey"
+        ]
+    })
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-DATA_DIR = PROJECT_ROOT / "data" / "raw"
-CONTRACT_PATH = PROJECT_ROOT / "configs" / "data_contract.yaml"
-REPORT_PATH = PROJECT_ROOT / "reports" / "smoke_test_validation.csv"
-
-
-@pytest.fixture(scope="session")
-def datasets():
-
-    result = run_pipeline(
-        data_dir=DATA_DIR,
-        contract_path=CONTRACT_PATH,
-        report_path=REPORT_PATH,
-    )
-
-    assert result["status"] == "PASSED", (
-        "Data validation failed:\n"
-        f"{result['issues']}"
-    )
-
-    return result["datasets"]
+    return {
+        "ratings": ratings,
+        "movies": movies,
+        "tags": tags
+    }

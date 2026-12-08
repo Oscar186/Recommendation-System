@@ -2,7 +2,7 @@
 from collections.abc import Iterable, Mapping
 
 import pandas as pd
-import numpy as np
+
 from src.evaluation.metrics import (
     precision_at_k,
     recall_at_k,
@@ -23,11 +23,12 @@ class RecommendationEvaluator:
         if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
             raise ValueError("k must be a positive integer")
 
-        if (isinstance(relevance_threshold, bool) or not isinstance(relevance_threshold,(int, float, np.number),) or not np.isfinite(relevance_threshold) or relevance_threshold < 0):
-            raise ValueError(
-                "relevance_threshold must be finite "
-                "and non-negative"
-            )
+        if (
+            isinstance(relevance_threshold, bool)
+            or not isinstance(relevance_threshold, (int, float))
+            or relevance_threshold < 0
+        ):
+            raise ValueError("relevance_threshold must be non-negative")
 
         self.k = k
         self.relevance_threshold = float(relevance_threshold)

@@ -43,19 +43,6 @@
             "relevant_hits": 21,
             "unique_movies_recommended": 76,
             "catalog_coverage": 0.00780127283925272
-        },
-        "hybrid": {
-            "precision@10": 0.0001639344262295082,
-            "recall@10": 0.002881844380403458,
-            "ndcg@10": 0.002881844380403458,
-            "users_evaluated": 610,
-            "users_with_relevant_items": 347,
-            "users_with_recommendations": 610,
-            "total_recommendations": 6100,
-            "average_recommendations_per_user": 10.0,
-            "relevant_hits": 1,
-            "unique_movies_recommended": 599,
-            "catalog_coverage": 0.061486347772531307
         }
     }
 }
