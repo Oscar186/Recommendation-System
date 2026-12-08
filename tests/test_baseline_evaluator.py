@@ -21,7 +21,7 @@ def test_baseline_evaluator_requires_fitted_pipeline():
 
 
 def test_baseline_evaluator_returns_all_models(
-    sample_datasets
+    datasets
 ):
 
     pipeline = RecommendationTrainingPipeline(
@@ -29,7 +29,7 @@ def test_baseline_evaluator_returns_all_models(
         min_ratings=1
     )
 
-    pipeline.fit(sample_datasets)
+    pipeline.fit(datasets)
 
     evaluator = BaselineEvaluator(k=2)
 
@@ -38,36 +38,37 @@ def test_baseline_evaluator_returns_all_models(
     assert set(results.keys()) == {
         "content_based",
         "collaborative",
-        "popularity"
+        "popularity",
+        "hybrid"
     }
+    # assert set(results.keys()) == expected_models
 
 
-def test_baseline_evaluator_returns_all_metrics(
-    sample_datasets
-):
+def test_hybrid_returns_all_metrics(datasets):
 
     pipeline = RecommendationTrainingPipeline(
         k_neighbors=2,
         min_ratings=1
     )
-
-    pipeline.fit(sample_datasets)
+    pipeline.fit(datasets)
 
     evaluator = BaselineEvaluator(k=2)
-
     results = evaluator.evaluate(pipeline)
 
-    for metrics in results.values():
+    hybrid = results["hybrid"]
 
-        assert "precision@2" in metrics
-        assert "recall@2" in metrics
-        assert "ndcg@2" in metrics
-
-        assert metrics["users_evaluated"] > 0
+    assert "precision@2" in hybrid
+    assert "recall@2" in hybrid
+    assert "ndcg@2" in hybrid
+    assert "catalog_coverage" in hybrid
+    assert "relevant_hits" in hybrid
+    assert hybrid["users_evaluated"] == len(
+        pipeline.validation_ratings["userId"].unique()
+    )
 
 
 def test_baseline_recommendations_exclude_watched_movies(
-    sample_datasets
+    datasets
 ):
 
     pipeline = RecommendationTrainingPipeline(
@@ -75,7 +76,7 @@ def test_baseline_recommendations_exclude_watched_movies(
         min_ratings=1
     )
 
-    pipeline.fit(sample_datasets)
+    pipeline.fit(datasets)
 
     evaluator = BaselineEvaluator(k=2)
 

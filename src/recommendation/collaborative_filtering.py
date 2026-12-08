@@ -250,91 +250,6 @@ class UserBasedCollaborativeFiltering:
             )
         )
 
-    # def predict_rating(
-    #     self,
-    #     user_idx: int,
-    #     movie_idx: int
-    # ):
-    #     """
-    #     Predict an unseen movie rating using
-    #     weighted deviations from neighbor means.
-
-    #     Returns None when no suitable neighbors
-    #     are available.
-    #     """
-
-    #     self._check_fitted()
-
-    #     n_users, n_movies = self.user_item_matrix.shape
-
-    #     if not isinstance(user_idx, (int, np.integer)):
-    #         raise TypeError("user_idx must be an integer.")
-
-    #     if not isinstance(movie_idx, (int, np.integer)):
-    #         raise TypeError("movie_idx must be an integer.")
-
-    #     if not 0 <= user_idx < n_users:
-    #         raise IndexError("Invalid user index.")
-
-    #     if not 0 <= movie_idx < n_movies:
-    #         raise IndexError("Invalid movie index.")
-
-    #     # Do not predict already-rated movies.
-    #     user_row = self.user_item_matrix.getrow(user_idx)
-
-    #     if user_row[0, movie_idx] != 0:
-    #         return None
-
-    #     neighbors = self.get_similar_users(user_idx)
-
-    #     weighted_deviation = 0.0
-    #     similarity_sum = 0.0
-
-    #     for neighbor_idx, similarity in neighbors:
-
-    #         neighbor_row = self.user_item_matrix.getrow(
-    #             neighbor_idx
-    #         )
-
-    #         # Check whether neighbor rated this movie.
-    #         position = np.searchsorted(
-    #             neighbor_row.indices,
-    #             movie_idx
-    #         )
-
-    #         if (
-    #             position < len(neighbor_row.indices)
-    #             and neighbor_row.indices[position] == movie_idx
-    #         ):
-
-    #             rating = neighbor_row.data[position]
-
-    #             deviation = (
-    #                 rating - self.user_means[neighbor_idx]
-    #             )
-
-    #             weighted_deviation += (
-    #                 similarity * deviation
-    #             )
-
-    #             similarity_sum += abs(similarity)
-
-    #     if similarity_sum == 0:
-    #         return None
-
-    #     predicted_rating = (
-    #         self.user_means[user_idx]
-    #         + weighted_deviation / similarity_sum
-    #     )
-
-    #     # Keep predictions within observed rating range.
-    #     return float(
-    #         np.clip(
-    #             predicted_rating,
-    #             self.min_rating,
-    #             self.max_rating
-    #         )
-    #     )
 
     def debug_prediction(self, user_idx, movie_idx):
         """
@@ -457,16 +372,15 @@ class UserBasedCollaborativeFiltering:
         }
 
 
-    def recommend(
-        self,
-        user_idx: int,
-        top_n: int = 10
-    ):
+    def recommend(self,user_idx: int,top_n: int = 10):
         """
-        Recommend top-N unseen movies using
-        collaborative filtering.
+        Recommend top-N unseen movies using vectorized
+        user-based collaborative filtering.
 
-        Returns a list of (movie_idx, predicted_rating).
+        Preserves item-specific top-K neighbor selection.
+
+        Returns:
+            List of (movie_idx, predicted_rating).
         """
 
         self._check_fitted()
@@ -480,34 +394,132 @@ class UserBasedCollaborativeFiltering:
         if not isinstance(user_idx, (int, np.integer)):
             raise TypeError("user_idx must be an integer.")
 
-        if not 0 <= user_idx < self.user_item_matrix.shape[0]:
+        n_users, n_movies = self.user_item_matrix.shape
+
+        if not 0 <= user_idx < n_users:
             raise IndexError("Invalid user index.")
 
+        # Get target user's watched movies.
         user_row = self.user_item_matrix.getrow(user_idx)
 
-        rated_movies = set(user_row.indices)
+        rated_mask = np.zeros(n_movies, dtype=bool)
+        rated_mask[user_row.indices] = True
 
-        recommendations = []
+        # Get positively similar users.
+        similarities = self.user_similarity[user_idx]
 
-        for movie_idx in range(self.user_item_matrix.shape[1]):
-
-            if movie_idx in rated_movies:
-                continue
-
-            predicted_rating = self.predict_rating(
-                user_idx,
-                movie_idx
-            )
-
-            if predicted_rating is not None:
-
-                recommendations.append(
-                    (movie_idx, predicted_rating)
-                )
-
-        recommendations.sort(
-            key=lambda item: item[1],
-            reverse=True
+        candidate_users = np.flatnonzero(
+            similarities > 0
         )
 
-        return recommendations[:top_n]
+        if len(candidate_users) == 0:
+            return []
+
+        # Sort by descending similarity.
+        # Preserve ascending user index for similarity ties,
+        # matching the original stable sorting behavior.
+        neighbor_order = np.lexsort(
+            (
+                candidate_users,
+                -similarities[candidate_users]
+            )
+        )
+
+        sorted_neighbors = candidate_users[neighbor_order]
+
+        # Accumulate contributions for all movies.
+        weighted_deviations = np.zeros(
+            n_movies,
+            dtype=np.float64
+        )
+
+        similarity_sums = np.zeros(
+            n_movies,
+            dtype=np.float64
+        )
+
+        contributor_counts = np.zeros(
+            n_movies,
+            dtype=np.int32
+        )
+
+        # Process each neighbor once.
+        for neighbor_idx in sorted_neighbors:
+
+            similarity = similarities[neighbor_idx]
+
+            neighbor_row = self.user_item_matrix.getrow(
+                neighbor_idx
+            )
+
+            movie_indices = neighbor_row.indices
+            ratings = neighbor_row.data
+
+            # Only unseen movies with fewer than K
+            # eligible contributors can receive this neighbor.
+            eligible_mask = (
+                (~rated_mask[movie_indices])
+                &
+                (
+                    contributor_counts[movie_indices]
+                    < self.k_neighbors
+                )
+            )
+
+            eligible_movies = movie_indices[eligible_mask]
+            eligible_ratings = ratings[eligible_mask]
+
+            if len(eligible_movies) == 0:
+                continue
+
+            # Calculate rating deviations.
+            deviations = (
+                eligible_ratings
+                - self.user_means[neighbor_idx]
+            )
+
+            # Vectorized weighted accumulation.
+            weighted_deviations[eligible_movies] += (
+                similarity * deviations
+            )
+
+            similarity_sums[eligible_movies] += similarity
+
+            contributor_counts[eligible_movies] += 1
+
+        # Movies with at least one eligible neighbor.
+        valid_movies = np.flatnonzero(
+            similarity_sums > 0
+        )
+
+        if len(valid_movies) == 0:
+            return []
+
+        # Calculate predicted ratings.
+        predictions = (
+            self.user_means[user_idx]
+            +
+            weighted_deviations[valid_movies]
+            / similarity_sums[valid_movies]
+        )
+
+        # Keep predictions within observed rating range.
+        predictions = np.clip(
+            predictions,
+            self.min_rating,
+            self.max_rating
+        )
+
+        # Stable descending sort.
+        ranking = np.argsort(
+            -predictions,
+            kind="stable"
+        )[:top_n]
+
+        return [
+            (
+                int(valid_movies[position]),
+                float(predictions[position])
+            )
+            for position in ranking
+        ]

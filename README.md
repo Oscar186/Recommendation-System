@@ -1,384 +1,188 @@
 # Movie Recommendation System
 
-A production-oriented movie recommendation system built with Python, designed to demonstrate the complete machine learning engineering workflow — from data ingestion and validation to recommendation algorithms, model evaluation, API development, containerization and cloud deployment.
+A production-oriented movie recommendation system built using Python and machine learning engineering practices.
 
-The project uses the [MovieLens dataset](https://grouplens.org/datasets/movielens/) and is being developed with an emphasis on clean architecture, reproducibility, testing and production readiness.
+The project implements multiple recommendation strategies, including content-based filtering, collaborative filtering, popularity-based recommendations and a hybrid recommendation engine.
+
+Built using the [MovieLens dataset](https://grouplens.org/datasets/movielens/), this project demonstrates the end-to-end development of a recommendation system, from data ingestion and validation to model training, evaluation, persistence and deployment preparation.
+
+The long-term objective is to develop a reproducible, scalable and production-ready recommendation service.
+
+---
 
 ## Project Objectives
 
-- Build a scalable movie recommendation pipeline.
-- Implement content-based and collaborative filtering approaches.
-- Understand and handle sparse user-item interactions.
-- Prevent data leakage through appropriate train/test splitting.
+- Build a modular and scalable recommendation pipeline.
+- Implement content-based recommendation using TF-IDF and cosine similarity.
+- Implement user-based collaborative filtering.
+- Develop popularity-based recommendation baselines.
+- Combine recommendation strategies using a hybrid engine.
+- Handle new users and limited user interaction histories.
+- Prevent temporal data leakage.
 - Evaluate recommendation quality using ranking metrics.
+- Persist trained recommendation models.
 - Expose recommendations through a REST API.
 - Containerize and deploy the application.
-- Implement monitoring and infrastructure automation.
+- Implement CI/CD, cloud infrastructure and monitoring.
 
 ## Technology Stack
 
-| Area                   | Technologies                         |
-|------------------------|--------------------------------------|
-| Language               | Python 3.11                          |
-| Data processing        | Pandas, NumPy                        |
-| Machine learning       | Scikit-learn, SciPy                  |
-| Data validation        | Python, YAML-based data contracts    |
-| Testing                | Pytest                               |
-| Version control        | Git, GitHub                          |
-| API                    | FastAPI *(planned)*                  |
-| Containerization       | Docker *(planned)*                   |
-| CI/CD                  | GitHub Actions *(planned)*           |
-| Cloud                  | Google Cloud Platform *(planned)*    |
-| Infrastructure as Code | Terraform *(planned)*                |
-| Orchestration          | Kubernetes *(planned)*               |
-| Monitoring             | To be selected during implementation |
+| Area                    | Technologies                         |
+|-------------------------|--------------------------------------|
+| Language                | Python 3.11                          |
+| Data processing         | Pandas, NumPy                        |
+| Machine learning        | Scikit-learn                         |
+| Similarity computation  | SciPy, cosine similarity             |
+| Text feature extraction | TF-IDF                               |
+| Data structures         | CSR sparse matrices                  |
+| Data validation         | YAML-based data contracts            |
+| Testing                 | Pytest                               |
+| Version control         | Git, GitHub                          |
+| Model persistence       | Joblib / Python serialization        |
+| API                     | FastAPI (upcoming)                   |
+| Containerization        | Docker (upcoming)                    |
+| CI/CD                   | GitHub Actions (upcoming)            |
+| Cloud                   | Google Cloud Platform (upcoming)     |
+| Infrastructure as Code  | Terraform (upcoming)                 |
+| Orchestration           | Kubernetes (upcoming)                |
+| Monitoring              | To be implemented                    |
 
 ## Dataset
 
 The project uses the MovieLens dataset.
 
-| Dataset | Records  |
-|---------|----------|
-| Movies  | 9,742    |
-| Ratings | 100,836  |
-| Tags    | 3,683    |
-| Links   | 9,742    |
+| Dataset | Records |
+|---------|---------|
+| Movies  | 9,742   |
+| Ratings | 100,836 |
+| Tags    | 3,683   |
+| Links   | 9,742   |
 
-The ratings dataset contains user-item interactions, including user IDs, movie IDs, ratings and timestamps.
+Dataset source: [GroupLens MovieLens](https://grouplens.org/datasets/movielens/)
+
+The ratings dataset contains user-item interactions with user IDs, movie IDs, ratings and timestamps.
+
+Dataset characteristics:
+
+- 610 unique users.
+- 9,742 movies.
+- 100,836 user-movie interactions.
+- No duplicate user-movie interaction pairs in the original dataset.
+- Highly sparse user-item interaction data.
 
 ## Current Project Status
 
 ### Completed
 
-- [x] Project repository and folder structure
-- [x] Dataset ingestion
-- [x] YAML-based data contract
-- [x] Data validation
-- [x] Validation report generation
-- [x] Movie data preprocessing
-- [x] Rating timestamp conversion to UTC
-- [x] Tag normalization
-- [x] Unit tests for preprocessing
-- [x] Sparse user-item interaction matrix
-- [x] Interaction matrix tests
-- [x] Matrix sparsity calculation
-- [x] Chronological per-user train/test split
-- [x] Temporal split tests
-- [x] Dataset-level verification scripts
+**Data engineering**
+- [x] Project repository and modular structure.
+- [x] Dataset ingestion.
+- [x] YAML-based data contract.
+- [x] Data validation and validation reporting.
+- [x] Movie, rating, tag and link preprocessing.
+- [x] UTC timestamp conversion.
+- [x] Tag normalization.
 
-### In Progress / Upcoming
+**Feature engineering**
+- [x] Sparse user-item interaction matrix.
+- [x] CSR matrix representation.
+- [x] Movie metadata feature construction.
+- [x] TF-IDF feature extraction.
+- [x] Temporal train/validation/test splitting.
+- [x] User and movie ID mappings.
 
-- [ ] Refine temporal split to handle tied latest timestamps
-- [ ] Popularity-based recommendation baseline
-- [ ] Content-based recommendation
-- [ ] Collaborative filtering
-- [ ] Recommendation evaluation
-- [ ] Hybrid recommendation strategy
-- [ ] Recommendation API
-- [ ] Docker and CI/CD
-- [ ] GCP deployment
-- [ ] Terraform infrastructure
-- [ ] Kubernetes deployment
-- [ ] Monitoring and final documentation
+**Recommendation algorithms**
+- [x] Content-based filtering.
+- [x] Movie similarity using cosine similarity.
+- [x] User-based collaborative filtering.
+- [x] Popularity-based recommendation.
+- [x] Personalized user-profile recommendations.
+- [x] Hybrid recommendation engine.
+- [x] Dynamic recommendation weights based on user history.
+- [x] Cold-start fallback handling.
+- [x] Watched-movie exclusion.
 
-## Repository Structure
+**Evaluation and engineering**
+- [x] Precision@K.
+- [x] Recall@K.
+- [x] NDCG@K.
+- [x] Catalog coverage and recommendation diagnostics.
+- [x] Baseline evaluation.
+- [x] Hybrid evaluation.
+- [x] Model persistence.
+- [x] Recommendation service.
+- [x] Automated unit and integration tests.
+- [x] End-to-end recommendation smoke test.
 
-```text
-Recommendation_System/
-│
-├── artifacts/
-│
-├── configs/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── linux-lab/
-│
-├── notebooks/
-│
-├── scripts/
-│   ├── test_interaction_matrix.py
-│   └── test_temporal_split.py
-│
-├── src/
-│   ├── configs/
-│   │   └── data_contract.yaml
-│   │
-│   ├── data/
-│   │   ├── ingestion.py
-│   │   ├── pipeline.py
-│   │   └── validation.py
-│   │
-│   ├── features/
-│   │   ├── interaction_matrix.py
-│   │   └── train_test_split.py
-│   │
-│   ├── preprocessing/
-│   │   └── data_preprocessor.py
-│   │
-│   └── utils/
-│       └── logger.py
-│
-├── tests/
-│   ├── test_preprocessing.py
-│   ├── test_interaction_matrix.py
-│   └── test_train_test_split.py
-│
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
-
-*The structure above reflects the current project layout; update it as additional modules are introduced.*
-
-## Pipeline Architecture
-
-The current data preparation workflow:
+**Latest test result**
 
 ```text
-MovieLens Dataset
-       |
-       v
-Data Ingestion
-       |
-       v
-Data Validation
-       |
-       v
-Data Preprocessing
-       |
-       v
-Temporal Train/Test Split
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Training Interactions     Test Interactions
-       |
-       v
-User-Item Interaction Matrix
-       |
-       v
-Recommendation Algorithms
-       |
-       v
-Recommendation Evaluation
-       |
-       v
-API and Deployment
+152 passed
+0 skipped
+0 failed
+
+Execution time: 73.53 seconds
 ```
 
-The training interaction matrix must be built from training data only. The test interactions are reserved for evaluation to avoid information leakage.
+### Upcoming
 
-## Implemented Components
+- [ ] Analyze baseline recommendation metrics.
+- [ ] Tune hybrid recommendation weights.
+- [ ] Perform final evaluation on the untouched test split.
+- [ ] Complete integration and persistence testing.
+- [ ] Develop FastAPI recommendation endpoints.
+- [ ] Add API request validation and error handling.
+- [ ] Dockerize the application.
+- [ ] Implement GitHub Actions CI/CD.
+- [ ] Deploy on Google Cloud Platform.
+- [ ] Implement Terraform infrastructure.
+- [ ] Deploy using Kubernetes.
+- [ ] Add application and model monitoring.
+- [ ] Complete production documentation.
 
-### 1. Data Ingestion
+## Recommendation System Architecture
 
-The ingestion module loads the MovieLens CSV datasets and performs basic checks:
+The recommendation engine combines three recommendation strategies.
 
-- Verify that the expected files exist.
-- Load CSV data into Pandas DataFrames.
-- Reject empty datasets.
-- Report the dimensions of loaded datasets.
+### 1. Content-Based Filtering
 
-### 2. Data Validation
+Uses movie metadata, genres and tags to identify movies with similar content.
 
-A YAML-based data contract defines the expected dataset structure and rules.
+Implementation:
+- Movie feature construction.
+- TF-IDF vectorization.
+- Cosine similarity.
+- Similar movie retrieval.
 
-Validation covers:
+The model can recommend movies based on the content of a selected movie.
 
-- Required columns and data types.
-- Primary-key uniqueness.
-- Null and non-empty value constraints.
-- Positive identifiers.
-- Rating range and valid rating increments.
-- Relationships between movie IDs across datasets.
-- Configurable metadata checks.
+### 2. Collaborative Filtering
 
-The validation pipeline also generates a report of detected issues.
+Uses user-item rating interactions to identify similar users and generate recommendations.
 
-### 3. Data Preprocessing
+Implementation:
+- User-item interaction matrix.
+- User similarity computation.
+- Neighborhood-based collaborative filtering.
+- Rating prediction.
+- Top-N recommendation generation.
 
-The preprocessing module prepares each dataset for downstream feature engineering.
+The collaborative model uses historical user preferences to identify potentially interesting movies.
 
-**Movies**
-- Extract release year from movie titles.
-- Preserve the original title.
-- Create normalized titles.
-- Convert genre strings into lists.
+### 3. Popularity-Based Recommendation
 
-**Ratings**
-- Preserve the original rating information.
-- Convert Unix timestamps into UTC datetime values.
+Provides recommendations using rating statistics and Bayesian popularity scoring.
 
-**Tags**
-- Normalize tag text for consistent processing.
+This model serves as a baseline and supports fallback recommendations when personalized recommendation history is unavailable.
 
-**Links**
-- Preserve movie-to-external-database identifiers.
+### 4. Hybrid Recommendation Engine
 
-### 4. User-Item Interaction Matrix
+Combines:
 
-The interaction matrix module converts rating records into a sparse user-item matrix using SciPy CSR format.
+- Content-based recommendation scores.
+- Collaborative recommendation scores.
+- Popularity recommendation scores.
 
-Current dataset report:
+The hybrid engine uses configurable weights and adjusts recommendation behavior according to available user history.
 
-| Metric                      | Result               |
-|-----------------------------|----------------------|
-| Users                       | 610                  |
-| Movies                      | 9,742                |
-| Observed interactions       | 100,836              |
-| Matrix shape                | 610 × 9,742          |
-| Matrix format               | CSR                  |
-| Matrix data type            | float32              |
-| Sparsity                    | Approximately 98.3%  |
-
-A sparse matrix is appropriate because most users have rated only a small fraction of the available movies.
-
-An absent interaction means that a user has not rated a movie. It must not automatically be interpreted as a negative rating.
-
-### 5. Temporal Train/Test Split
-
-The current splitter sorts interactions chronologically for each user and holds out the latest interaction for testing.
-
-Current dataset report:
-
-| Metric                | Result  |
-|-----------------------|---------|
-| Original interactions | 100,836 |
-| Training interactions | 100,226 |
-| Testing interactions  | 610     |
-| Training users        | 610     |
-| Testing users         | 610     |
-
-The split is designed to simulate predicting a user's future interaction using earlier interactions.
-
-**Evaluation limitation:** the current implementation holds out one row per user. Multiple interactions with the same latest timestamp need to be handled together to avoid timestamp-level leakage. This refinement is planned before final model evaluation.
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.11
-- Git
-- VS Code or another Python IDE
-
-### Clone the repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd Recommendation_System
-```
-
-### Create a virtual environment
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-Linux / macOS:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### Install dependencies
-
-```bash
-py -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### Dataset setup
-
-Download the MovieLens dataset and place the CSV files in:
-
-```text
-data/raw/
-```
-
-Expected files:
-
-```text
-movies.csv
-ratings.csv
-tags.csv
-links.csv
-```
-
-Do not commit large raw datasets or virtual-environment folders to Git.
-
-## Running the Project
-
-### Run the interaction matrix verification
-
-```bash
-py -m scripts.test_interaction_matrix
-```
-
-### Run the temporal split verification
-
-```bash
-py -m scripts.test_temporal_split
-```
-
-### Run the test suite
-
-```bash
-py -m pytest -v
-```
-
-## Testing Strategy
-
-Pytest is used to verify the individual components.
-
-Current test coverage includes:
-
-- Movie, rating, tag and link preprocessing.
-- Combined preprocessing workflow.
-- Interaction matrix dimensions and values.
-- Matrix sparsity calculation.
-- Duplicate interaction handling.
-- Empty dataset handling.
-- Temporal split sizes and chronological ordering.
-- User representation in training and test sets.
-
-Tests should be run after every significant implementation change.
-
-
-## Engineering Principles
-
-This project follows these principles:
-
-1. Modular and maintainable code.
-2. Separation of ingestion, validation, preprocessing and feature engineering.
-3. Configuration-driven validation.
-4. Reproducible data preparation.
-5. Unit testing for critical components.
-6. Prevention of data leakage.
-7. Version control for implementation milestones.
-8. Deployment and operational readiness.
-
-## Future Enhancements
-
-- Popularity-based recommendation baseline.
-- Content-based filtering using movie metadata.
-- Collaborative filtering using user-item interactions.
-- Matrix factorization and latent-factor models.
-- Hybrid recommendation system.
-- Cold-start handling for new users and movies.
-- Top-N recommendation evaluation using ranking metrics.
-- REST API for serving recommendations.
-- Docker-based deployment.
-- CI/CD automation.
-- Cloud infrastructure and monitoring.
-
-## Author
-
-Developed as a hands-on Machine Learning Engineering and MLOps project to demonstrate practical skills in data engineering, recommendation algorithms, software testing, APIs, cloud deployment and production operations.
+The goal is to combine the

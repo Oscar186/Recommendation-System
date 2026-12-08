@@ -7,8 +7,13 @@ import pytest
 from src.data.validation import DataValidator
 
 
+from pathlib import Path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CONTRACT_PATH = PROJECT_ROOT / "src" / "configs" / "data_contract.yaml"
+
+CONTRACT_PATH = (
+    PROJECT_ROOT / "configs" / "data_contract.yaml"
+)
 
 
 @pytest.fixture
