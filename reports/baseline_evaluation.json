@@ -1,0 +1,48 @@
+{
+    "evaluation_type": "baseline",
+    "split": "validation",
+    "k": 10,
+    "relevance_threshold": 4.0,
+    "catalog_size": 9742,
+    "metrics": {
+        "content_based": {
+            "precision@10": 0.0003278688524590164,
+            "recall@10": 0.005763688760806916,
+            "ndcg@10": 0.003908378060830035,
+            "users_evaluated": 610,
+            "users_with_relevant_items": 347,
+            "users_with_recommendations": 610,
+            "total_recommendations": 6100,
+            "average_recommendations_per_user": 10.0,
+            "relevant_hits": 2,
+            "unique_movies_recommended": 1603,
+            "catalog_coverage": 0.16454526791213303
+        },
+        "collaborative": {
+            "precision@10": 0.0001639344262295082,
+            "recall@10": 0.002881844380403458,
+            "ndcg@10": 0.0009091206823796218,
+            "users_evaluated": 610,
+            "users_with_relevant_items": 347,
+            "users_with_recommendations": 609,
+            "total_recommendations": 6090,
+            "average_recommendations_per_user": 9.98360655737705,
+            "relevant_hits": 1,
+            "unique_movies_recommended": 397,
+            "catalog_coverage": 0.04075138575241224
+        },
+        "popularity": {
+            "precision@10": 0.0034426229508196723,
+            "recall@10": 0.06051873198847262,
+            "ndcg@10": 0.02917529158054119,
+            "users_evaluated": 610,
+            "users_with_relevant_items": 347,
+            "users_with_recommendations": 610,
+            "total_recommendations": 6100,
+            "average_recommendations_per_user": 10.0,
+            "relevant_hits": 21,
+            "unique_movies_recommended": 76,
+            "catalog_coverage": 0.00780127283925272
+        }
+    }
+}

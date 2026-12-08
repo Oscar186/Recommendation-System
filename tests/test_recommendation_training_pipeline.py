@@ -100,10 +100,10 @@ def test_test_ratings_are_not_used_for_matrix(sample_datasets):
 
     assert (
         len(pipeline.train_ratings)
+        + len(pipeline.validation_ratings)
         + len(pipeline.test_ratings)
         == len(sample_datasets["ratings"])
     )
-
 
 def test_full_movie_catalog_is_preserved(sample_datasets):
 
@@ -155,3 +155,58 @@ def test_missing_ratings_dataset_raises_error():
                 "genres": ["Action"]
             })
         })
+
+
+def test_validation_ratings_are_available(sample_datasets):
+
+    pipeline = RecommendationTrainingPipeline(
+        k_neighbors=2,
+        min_ratings=1
+    )
+
+    pipeline.fit(sample_datasets)
+
+    assert pipeline.validation_ratings is not None
+    assert not pipeline.validation_ratings.empty
+
+
+def test_validation_and_test_are_not_used_for_matrix(
+    sample_datasets
+):
+
+    pipeline = RecommendationTrainingPipeline(
+        k_neighbors=2,
+        min_ratings=1
+    )
+
+    pipeline.fit(sample_datasets)
+
+    assert (
+        pipeline.interaction_matrix.nnz
+        == len(pipeline.train_ratings)
+    )
+
+    training_pairs = set(
+        zip(
+            pipeline.train_ratings.userId,
+            pipeline.train_ratings.movieId
+        )
+    )
+
+    validation_pairs = set(
+        zip(
+            pipeline.validation_ratings.userId,
+            pipeline.validation_ratings.movieId
+        )
+    )
+
+    test_pairs = set(
+        zip(
+            pipeline.test_ratings.userId,
+            pipeline.test_ratings.movieId
+        )
+    )
+
+    assert training_pairs.isdisjoint(validation_pairs)
+    assert training_pairs.isdisjoint(test_pairs)
+    assert validation_pairs.isdisjoint(test_pairs)
