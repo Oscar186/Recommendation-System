@@ -1,262 +1,232 @@
 # Movie Recommendation System
 
-A production-oriented movie recommendation system built with Python, designed to demonstrate the complete machine learning engineering workflow — from data ingestion and validation to recommendation algorithms, model evaluation, API development, containerization and cloud deployment.
+A production-oriented movie recommendation system built with Python, demonstrating an end-to-end Machine Learning Engineering and MLOps workflow — from data ingestion and validation to recommendation algorithms, model evaluation, API development and deployment preparation.
 
-The project uses the [MovieLens dataset](https://grouplens.org/datasets/movielens/) and is being developed with an emphasis on clean architecture, reproducibility, testing and production readiness.
+The project uses the [MovieLens Latest Small dataset](https://grouplens.org/datasets/movielens/) and follows modular architecture, reproducible training, automated testing and production-oriented engineering practices.
 
 ## Project Objectives
 
-- Build a scalable movie recommendation pipeline.
-- Implement content-based and collaborative filtering approaches.
-- Understand and handle sparse user-item interactions.
-- Prevent data leakage through appropriate train/test splitting.
+- Build a modular movie recommendation pipeline.
+- Implement content-based and collaborative filtering.
+- Develop a popularity-based recommendation baseline.
+- Handle sparse user-item interactions.
+- Prevent temporal data leakage.
 - Evaluate recommendation quality using ranking metrics.
+- Persist trained recommendation models.
 - Expose recommendations through a REST API.
 - Containerize and deploy the application.
-- Implement monitoring and infrastructure automation.
+- Implement CI/CD, monitoring and infrastructure automation.
 
 ## Technology Stack
 
-| Area                   | Technologies                         |
-|------------------------|--------------------------------------|
-| Language               | Python 3.11                          |
-| Data processing        | Pandas, NumPy                        |
-| Machine learning       | Scikit-learn, SciPy                  |
-| Data validation        | Python, YAML-based data contracts    |
-| Testing                | Pytest                               |
-| Version control        | Git, GitHub                          |
-| API                    | FastAPI *(planned)*                  |
-| Containerization       | Docker *(planned)*                   |
-| CI/CD                  | GitHub Actions *(planned)*           |
-| Cloud                  | Google Cloud Platform *(planned)*    |
-| Infrastructure as Code | Terraform *(planned)*                |
-| Orchestration          | Kubernetes *(planned)*               |
-| Monitoring             | To be selected during implementation |
+| Area                    | Technologies                          |
+|-------------------------|---------------------------------------|
+| Language                | Python 3.11                           |
+| Data processing         | Pandas, NumPy                         |
+| Machine learning        | Scikit-learn, SciPy                   |
+| Feature engineering     | TF-IDF, sparse matrices               |
+| Data validation         | YAML-based data contracts             |
+| Model persistence       | Joblib                                |
+| Testing                 | Pytest                                |
+| API                     | FastAPI, Uvicorn                      |
+| Version control         | Git, GitHub                           |
+| Containerization        | Docker (upcoming)                     |
+| CI/CD                   | GitHub Actions (upcoming)             |
+| Cloud                   | Google Cloud Platform (upcoming)      |
+| Infrastructure as Code  | Terraform (upcoming)                  |
+| Orchestration           | Kubernetes (upcoming)                 |
+| Monitoring              | To be selected                        |
 
 ## Dataset
 
-The project uses the MovieLens dataset.
+The project uses the MovieLens Latest Small dataset.
 
-| Dataset | Records  |
-|---------|----------|
-| Movies  | 9,742    |
-| Ratings | 100,836  |
-| Tags    | 3,683    |
-| Links   | 9,742    |
+| Dataset  | Records |
+|----------|---------|
+| Movies   | 9,742   |
+| Ratings  | 100,836 |
+| Tags     | 3,683   |
+| Links    | 9,742   |
 
-The ratings dataset contains user-item interactions, including user IDs, movie IDs, ratings and timestamps.
+Source: https://grouplens.org/datasets/movielens/
+
+## Implemented Components
+
+### 1. Data Ingestion and Validation
+
+- CSV dataset ingestion.
+- YAML-based data contracts.
+- Required column and datatype validation.
+- Primary-key uniqueness checks.
+- Null and invalid-value detection.
+- Dataset relationship validation.
+- Validation report generation.
+
+### 2. Data Preprocessing
+
+- Movie title normalization.
+- Release-year extraction.
+- Genre processing.
+- Rating timestamp conversion to UTC.
+- Tag normalization.
+- Movie metadata preparation.
+
+### 3. User-Item Interaction Matrix
+
+Implemented a sparse interaction matrix using SciPy CSR format.
+
+| Metric        | Result              |
+|---------------|---------------------|
+| Users         | 610                 |
+| Movies        | 9,742               |
+| Interactions  | 100,836             |
+| Matrix shape  | 610 × 9,742         |
+| Matrix format | CSR                 |
+| Data type     | float32             |
+| Sparsity      | Approximately 98.3% |
+
+### 4. Temporal Data Splitting
+
+Implemented chronological per-user splitting with separate training, validation and testing datasets.
+
+Latest training run:
+
+| Dataset    | Interactions |
+|------------|--------------|
+| Training   | 99,616       |
+| Validation | 610          |
+| Testing    | 610          |
+| Total      | 100,836      |
+
+### 5. Recommendation Algorithms
+
+**Content-Based Filtering**
+- Movie feature construction using genres and tags.
+- TF-IDF vectorization.
+- Cosine similarity.
+- Similar-movie recommendations.
+
+**Collaborative Filtering**
+- User-item interaction matrix.
+- User-based collaborative filtering.
+- Similar-user discovery.
+- Weighted rating prediction.
+- Watched-movie exclusion.
+- Rating-bound validation.
+
+**Popularity-Based Filtering**
+- Bayesian popularity scoring.
+- Minimum rating threshold.
+- Training-data-based popularity calculation.
+- Top popular movie recommendations.
+
+### 6. Recommendation Training Pipeline
+
+Implemented an integrated training pipeline that:
+
+- Performs temporal three-way splitting.
+- Builds the interaction matrix.
+- Trains content-based filtering.
+- Trains collaborative filtering.
+- Trains the popularity model.
+- Maintains movie and user mappings.
+- Exposes trained model artifacts.
+
+### 7. Model Persistence
+
+- Serialized the fitted recommendation pipeline using Joblib.
+- Saved the artifact at `models/recommendation_pipeline.joblib`.
+- Verified successful model loading.
+
+Latest artifact size: approximately 11.11 MB.
+
+### 8. FastAPI Recommendation Service
+
+Implemented a FastAPI application with model initialization during application startup.
+
+Verified functionality:
+
+- User-based recommendations.
+- Movie-based recommendations.
+- Popular movie recommendations.
+- Health endpoint.
+- Liveness endpoint.
+- Readiness endpoint.
+
+API documentation:
+
+`http://127.0.0.1:8000/docs`
 
 ## Current Project Status
 
 ### Completed
 
-- [x] Project repository and folder structure
-- [x] Dataset ingestion
-- [x] YAML-based data contract
-- [x] Data validation
-- [x] Validation report generation
-- [x] Movie data preprocessing
-- [x] Rating timestamp conversion to UTC
-- [x] Tag normalization
-- [x] Unit tests for preprocessing
-- [x] Sparse user-item interaction matrix
-- [x] Interaction matrix tests
-- [x] Matrix sparsity calculation
-- [x] Chronological per-user train/test split
-- [x] Temporal split tests
-- [x] Dataset-level verification scripts
+- [x] Project structure and configuration
+- [x] Data ingestion
+- [x] YAML-based data contracts
+- [x] Data validation and reporting
+- [x] Data preprocessing
+- [x] Sparse interaction matrix
+- [x] Temporal train/validation/test splitting
+- [x] Content-based filtering
+- [x] Collaborative filtering
+- [x] Popularity-based recommendation
+- [x] Recommendation training pipeline
+- [x] Model persistence and loading
+- [x] FastAPI application
+- [x] User recommendation endpoint
+- [x] Movie recommendation endpoint
+- [x] Popular movie endpoint
+- [x] Health, live and ready endpoints
+- [x] API smoke testing
 
-### In Progress / Upcoming
+### Upcoming
 
-- [ ] Refine temporal split to handle tied latest timestamps
-- [ ] Popularity-based recommendation baseline
-- [ ] Content-based recommendation
-- [ ] Collaborative filtering
-- [ ] Recommendation evaluation
-- [ ] Hybrid recommendation strategy
-- [ ] Recommendation API
-- [ ] Docker and CI/CD
+- [ ] Docker containerization
+- [ ] GitHub Actions CI/CD
 - [ ] GCP deployment
 - [ ] Terraform infrastructure
 - [ ] Kubernetes deployment
-- [ ] Monitoring and final documentation
+- [ ] Monitoring and logging improvements
 
 ## Repository Structure
+
+The repository is organized into modular components:
 
 ```text
 Recommendation_System/
 │
-├── artifacts/
-│
 ├── configs/
-│
 ├── data/
 │   ├── raw/
 │   └── processed/
 │
-│
-├── notebooks/
+├── models/
+│   └── recommendation_pipeline.joblib
 │
 ├── scripts/
-│   ├── test_interaction_matrix.py
-│   └── test_temporal_split.py
-│
 ├── src/
-│   ├── configs/
-│   │   └── data_contract.yaml
+│   ├── api/
+│   │   ├── routes/
+│   │   ├── config.py
+│   │   └── main.py
 │   │
 │   ├── data/
-│   │   ├── ingestion.py
-│   │   ├── pipeline.py
-│   │   └── validation.py
-│   │
 │   ├── features/
-│   │   ├── interaction_matrix.py
-│   │   └── train_test_split.py
-│   │
 │   ├── preprocessing/
-│   │   └── data_preprocessor.py
-│   │
+│   ├── recommendation/
+│   ├── evaluation/
 │   └── utils/
-│       └── logger.py
 │
 ├── tests/
-│   ├── test_preprocessing.py
-│   ├── test_interaction_matrix.py
-│   └── test_train_test_split.py
-│
-├── README.md
+├── train_recommendation_pipeline.py
+├── pytest.ini
 ├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
-*The structure above reflects the current project layout; update it as additional modules are introduced.*
-
-## Pipeline Architecture
-
-The current data preparation workflow:
-
-```text
-MovieLens Dataset
-       |
-       v
-Data Ingestion
-       |
-       v
-Data Validation
-       |
-       v
-Data Preprocessing
-       |
-       v
-Temporal Train/Test Split
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Training Interactions     Test Interactions
-       |
-       v
-User-Item Interaction Matrix
-       |
-       v
-Recommendation Algorithms
-       |
-       v
-Recommendation Evaluation
-       |
-       v
-API and Deployment
-```
-
-The training interaction matrix must be built from training data only. The test interactions are reserved for evaluation to avoid information leakage.
-
-## Implemented Components
-
-### 1. Data Ingestion
-
-The ingestion module loads the MovieLens CSV datasets and performs basic checks:
-
-- Verify that the expected files exist.
-- Load CSV data into Pandas DataFrames.
-- Reject empty datasets.
-- Report the dimensions of loaded datasets.
-
-### 2. Data Validation
-
-A YAML-based data contract defines the expected dataset structure and rules.
-
-Validation covers:
-
-- Required columns and data types.
-- Primary-key uniqueness.
-- Null and non-empty value constraints.
-- Positive identifiers.
-- Rating range and valid rating increments.
-- Relationships between movie IDs across datasets.
-- Configurable metadata checks.
-
-The validation pipeline also generates a report of detected issues.
-
-### 3. Data Preprocessing
-
-The preprocessing module prepares each dataset for downstream feature engineering.
-
-**Movies**
-- Extract release year from movie titles.
-- Preserve the original title.
-- Create normalized titles.
-- Convert genre strings into lists.
-
-**Ratings**
-- Preserve the original rating information.
-- Convert Unix timestamps into UTC datetime values.
-
-**Tags**
-- Normalize tag text for consistent processing.
-
-**Links**
-- Preserve movie-to-external-database identifiers.
-
-### 4. User-Item Interaction Matrix
-
-The interaction matrix module converts rating records into a sparse user-item matrix using SciPy CSR format.
-
-Current dataset report:
-
-| Metric                      | Result               |
-|-----------------------------|----------------------|
-| Users                       | 610                  |
-| Movies                      | 9,742                |
-| Observed interactions       | 100,836              |
-| Matrix shape                | 610 × 9,742          |
-| Matrix format               | CSR                  |
-| Matrix data type            | float32              |
-| Sparsity                    | Approximately 98.3%  |
-
-A sparse matrix is appropriate because most users have rated only a small fraction of the available movies.
-
-An absent interaction means that a user has not rated a movie. It must not automatically be interpreted as a negative rating.
-
-### 5. Temporal Train/Test Split
-
-The current splitter sorts interactions chronologically for each user and holds out the latest interaction for testing.
-
-Current dataset report:
-
-| Metric                | Result  |
-|-----------------------|---------|
-| Original interactions | 100,836 |
-| Training interactions | 100,226 |
-| Testing interactions  | 610     |
-| Training users        | 610     |
-| Testing users         | 610     |
-
-The split is designed to simulate predicting a user's future interaction using earlier interactions.
-
-**Evaluation limitation:** the current implementation holds out one row per user. Multiple interactions with the same latest timestamp need to be handled together to avoid timestamp-level leakage. This refinement is planned before final model evaluation.
-
-## Installation and Setup
+## Installation
 
 ### Prerequisites
 
@@ -264,14 +234,14 @@ The split is designed to simulate predicting a user's future interaction using e
 - Git
 - VS Code or another Python IDE
 
-### Clone the repository
+### Clone repository
 
 ```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd Recommendation_System
 ```
 
-### Create a virtual environment
+### Create virtual environment
 
 Windows PowerShell:
 
@@ -280,7 +250,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Linux / macOS:
+Linux/macOS:
 
 ```bash
 python3 -m venv .venv
@@ -290,13 +260,13 @@ source .venv/bin/activate
 ### Install dependencies
 
 ```bash
-py -m pip install --upgrade pip
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 ### Dataset setup
 
-Download the MovieLens dataset and place the CSV files in:
+Download MovieLens Latest Small and extract the CSV files into:
 
 ```text
 data/raw/
@@ -311,73 +281,60 @@ tags.csv
 links.csv
 ```
 
-Do not commit large raw datasets or virtual-environment folders to Git.
-
-## Running the Project
-
-### Run the interaction matrix verification
+### Train the recommendation pipeline
 
 ```bash
-py -m scripts.test_interaction_matrix
+python train_recommendation_pipeline.py
 ```
 
-### Run the temporal split verification
+The fitted model is saved to:
+
+```text
+models/recommendation_pipeline.joblib
+```
+
+### Start the API
 
 ```bash
-py -m scripts.test_temporal_split
+uvicorn src.api.main:app --reload
 ```
 
-### Run the test suite
+Open:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Run tests
 
 ```bash
-py -m pytest -v
+python -m pytest -v
 ```
-
-## Testing Strategy
-
-Pytest is used to verify the individual components.
-
-Current test coverage includes:
-
-- Movie, rating, tag and link preprocessing.
-- Combined preprocessing workflow.
-- Interaction matrix dimensions and values.
-- Matrix sparsity calculation.
-- Duplicate interaction handling.
-- Empty dataset handling.
-- Temporal split sizes and chronological ordering.
-- User representation in training and test sets.
-
-Tests should be run after every significant implementation change.
-
 
 ## Engineering Principles
 
-This project follows these principles:
-
-1. Modular and maintainable code.
-2. Separation of ingestion, validation, preprocessing and feature engineering.
-3. Configuration-driven validation.
-4. Reproducible data preparation.
-5. Unit testing for critical components.
-6. Prevention of data leakage.
-7. Version control for implementation milestones.
-8. Deployment and operational readiness.
+1. Modular architecture.
+2. Separation of concerns.
+3. Reproducible model training.
+4. Data validation and quality checks.
+5. Prevention of data leakage.
+6. Unit and integration testing.
+7. Model persistence and loading.
+8. API-based model serving.
+9. Version-controlled development.
+10. Production-oriented deployment practices.
 
 ## Future Enhancements
 
-- Popularity-based recommendation baseline.
-- Content-based filtering using movie metadata.
-- Collaborative filtering using user-item interactions.
-- Matrix factorization and latent-factor models.
-- Hybrid recommendation system.
-- Cold-start handling for new users and movies.
-- Top-N recommendation evaluation using ranking metrics.
-- REST API for serving recommendations.
-- Docker-based deployment.
+- Hybrid recommendation strategy.
+- Advanced ranking evaluation.
+- Docker deployment.
 - CI/CD automation.
-- Cloud infrastructure and monitoring.
+- GCP deployment.
+- Terraform infrastructure.
+- Kubernetes orchestration.
+- Model and API monitoring.
 
 ## Author
 
-Developed as a hands-on Machine Learning Engineering and MLOps project to demonstrate practical skills in data engineering, recommendation algorithms, software testing, APIs, cloud deployment and production operations.
+Developed as a hands-on Machine Learning Engineering and MLOps project demonstrating practical skills in data engineering, recommendation algorithms, software testing, API development, cloud deployment and production operations.

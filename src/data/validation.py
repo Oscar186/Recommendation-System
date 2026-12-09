@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import pandas as pd
@@ -28,8 +29,12 @@ class DataValidator:
         with open(self.contract_path, "r", encoding="utf-8") as file:
             contract = yaml.safe_load(file)
 
-        if not isinstance(contract, dict) or "datasets" not in contract:
-            raise ValueError("Invalid data contract structure")
+        if (
+            not isinstance(contract, dict)
+            or not isinstance(contract.get("datasets"), dict)
+            or not contract["datasets"]
+        ):
+            raise ValueError("Invalid data contract structure.")
 
         return contract
 
@@ -39,7 +44,7 @@ class DataValidator:
                 "dataset": dataset,
                 "rule": rule,
                 "count": int(count),
-                "severity": severity
+                "severity": severity,
             })
 
     def _check_dtype(self, series, expected_type):
@@ -60,12 +65,11 @@ class DataValidator:
             f"Unsupported data type in contract: {expected_type}"
         )
 
-
     def _validate_schema(self, name, df, config):
+
         expected_columns = config["required_columns"]
         column_types = config.get("column_types", {})
 
-        # Check missing and unexpected columns
         missing = set(expected_columns) - set(df.columns)
         unexpected = set(df.columns) - set(expected_columns)
 
@@ -77,29 +81,28 @@ class DataValidator:
             name, "Unexpected columns", len(unexpected), "WARNING"
         )
 
-        # Only validate expected columns that actually exist
         valid_columns = set(expected_columns) & set(df.columns)
 
-        # Validate column data types
         for column, expected_type in column_types.items():
 
             if column not in valid_columns:
                 continue
 
             if not self._check_dtype(df[column], expected_type):
+
                 self._add_issue(
                     name,
                     f"Incorrect data type: {column}, expected {expected_type}",
                     1,
-                    "ERROR"
+                    "ERROR",
                 )
 
                 valid_columns.discard(column)
 
         return valid_columns
 
-
     def _validate_nulls(self, name, df, config, valid_columns):
+
         nullable = set(config.get("nullable_columns", []))
 
         for column in config["required_columns"]:
@@ -116,10 +119,11 @@ class DataValidator:
                 name,
                 f"Missing values: {column}",
                 missing,
-                "ERROR"
+                "ERROR",
             )
 
     def _validate_primary_key(self, name, df, config, valid_columns):
+
         keys = config.get("primary_key", [])
 
         if not keys or not set(keys).issubset(valid_columns):
@@ -131,12 +135,13 @@ class DataValidator:
             name,
             f"Duplicate primary key: {keys}",
             duplicate_count,
-            "ERROR"
+            "ERROR",
         )
 
     def _validate_positive_columns(
         self, name, df, config, valid_columns
     ):
+
         for column in config.get("positive_columns", []):
 
             if column not in valid_columns:
@@ -151,12 +156,13 @@ class DataValidator:
                 name,
                 f"Non-positive values: {column}",
                 invalid,
-                "ERROR"
+                "ERROR",
             )
 
     def _validate_non_empty_columns(
         self, name, df, config, valid_columns
     ):
+
         for column in config.get("non_empty_columns", []):
 
             if column not in valid_columns:
@@ -181,10 +187,11 @@ class DataValidator:
                 name,
                 f"Empty values: {column}",
                 invalid,
-                "ERROR"
+                "ERROR",
             )
 
     def _validate_rating(self, name, df, config, valid_columns):
+
         rating_config = config.get("rating")
 
         if not rating_config:
@@ -203,30 +210,37 @@ class DataValidator:
         invalid_range = (
             ~values.between(
                 rating_config["min"],
-                rating_config["max"]
+                rating_config["max"],
             )
         ).sum()
 
         increment = rating_config["increment"]
 
         invalid_increment = (
-            (values / increment - (values / increment).round())
-            .abs() > 1e-8
+            (
+                values / increment
+                - (values / increment).round()
+            ).abs() > 1e-8
         ).sum()
 
         self._add_issue(
-            name, "Invalid rating range",
-            invalid_range, "ERROR"
+            name,
+            "Invalid rating range",
+            invalid_range,
+            "ERROR",
         )
 
         self._add_issue(
-            name, "Invalid rating increments",
-            invalid_increment, "ERROR"
+            name,
+            "Invalid rating increments",
+            invalid_increment,
+            "ERROR",
         )
 
     def _validate_timestamps(
         self, name, df, config, valid_columns
     ):
+
         for column in config.get("timestamp_columns", []):
 
             if column not in valid_columns:
@@ -239,19 +253,24 @@ class DataValidator:
                 df[column],
                 unit="s",
                 errors="coerce",
-                utc=True
+                utc=True,
             )
 
-            invalid = (parsed.isna()| (df[column] < 0)).sum()
+            # Null values are already handled by _validate_nulls.
+            # Count only non-null invalid timestamps here.
+            invalid_mask = (
+                parsed.isna() | (df[column] < 0)
+            ) & df[column].notna()
 
             self._add_issue(
                 name,
                 f"Invalid timestamps: {column}",
-                invalid,
-                "ERROR"
+                invalid_mask.sum(),
+                "ERROR",
             )
 
     def _validate_relationships(self, datasets, valid_columns):
+
         relationships = self.contract.get("relationships", [])
 
         for relationship in relationships:
@@ -277,12 +296,14 @@ class DataValidator:
 
             self._add_issue(
                 child,
-                f"Unknown reference: {child_column} -> {parent}.{parent_column}",
+                f"Unknown reference: {child_column} -> "
+                f"{parent}.{parent_column}",
                 invalid,
-                "ERROR"
+                "ERROR",
             )
 
     def _validate_metadata(self, datasets, valid_columns):
+
         metadata_rules = self.contract.get("metadata_rules", {})
 
         for rule_name, rule in metadata_rules.items():
@@ -307,27 +328,54 @@ class DataValidator:
             else:
                 continue
 
+            # Default severity is WARNING when omitted in YAML.
+            severity = rule.get("severity", "WARNING")
+
             self._add_issue(
                 dataset,
                 rule_name,
                 count,
-                rule["severity"]
+                severity,
             )
 
     def run_all(self, datasets):
-        self.issues = []
 
+        self.issues = []
         valid_columns = {}
+
+        if not isinstance(datasets, dict):
+            raise TypeError("datasets must be a dictionary.")
 
         for name, config in self.contract["datasets"].items():
 
             if name not in datasets:
                 self._add_issue(
-                    name, "Missing dataset", 1, "ERROR"
+                    name,
+                    "Missing dataset",
+                    1,
+                    "ERROR",
                 )
                 continue
 
             df = datasets[name]
+
+            if not isinstance(df, pd.DataFrame):
+                self._add_issue(
+                    name,
+                    "Invalid dataset type: expected DataFrame",
+                    1,
+                    "ERROR",
+                )
+                continue
+
+            if df.empty:
+                self._add_issue(
+                    name,
+                    "Empty dataset",
+                    1,
+                    "ERROR",
+                )
+                continue
 
             valid_columns[name] = self._validate_schema(
                 name, df, config
@@ -367,5 +415,3 @@ class DataValidator:
             issue["severity"] == "ERROR"
             for issue in self.issues
         )
-
-    
