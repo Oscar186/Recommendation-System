@@ -94,7 +94,6 @@ Recommendation_System/
 │   ├── raw/
 │   └── processed/
 │
-├── linux-lab/
 │
 ├── notebooks/
 │

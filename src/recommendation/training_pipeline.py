@@ -7,44 +7,44 @@ from src.features.train_test_split import TemporalTrainTestSplitter
 from src.features.interaction_matrix import InteractionMatrixBuilder
 
 from src.recommendation.collaborative_filtering import (
-    UserBasedCollaborativeFiltering
+    UserBasedCollaborativeFiltering,
 )
 from src.recommendation.popularity_recommender import (
-    PopularityRecommender
+    PopularityRecommender,
 )
 from src.recommendation.content_based.content_based_pipeline import (
-    ContentBasedRecommenderPipeline
+    ContentBasedRecommenderPipeline,
 )
 
 
 class RecommendationTrainingPipeline:
     """
-    Trains all recommendation models using MovieLens datasets.
+    Trains recommendation models using a temporal three-way split.
 
     Collaborative filtering and popularity use training ratings only.
     Content-based filtering uses the full movie metadata catalog.
+    Validation and test ratings are kept separate from model training.
     """
 
     def __init__(
         self,
         k_neighbors: int = 20,
         min_ratings: int = 20,
-        max_features: Optional[int] = None
+        max_features: Optional[int] = None,
     ):
-
         self.k_neighbors = k_neighbors
         self.min_ratings = min_ratings
         self.max_features = max_features
 
         # Data artifacts
         self.train_ratings = None
+        self.validation_ratings = None
         self.test_ratings = None
 
         # Interaction matrix and mappings
         self.interaction_matrix = None
         self.user_to_index = None
         self.movie_to_index = None
-
         self.index_to_user = None
         self.index_to_movie = None
 
@@ -56,17 +56,15 @@ class RecommendationTrainingPipeline:
         self.is_fitted = False
 
     def _validate_datasets(self, datasets):
-
         if not isinstance(datasets, dict):
             raise TypeError("datasets must be a dictionary.")
 
-        if "ratings" not in datasets:
-            raise ValueError("Required dataset 'ratings' not found.")
-
-        if "movies" not in datasets:
-            raise ValueError("Required dataset 'movies' not found.")
-
         for name in ("ratings", "movies"):
+            if name not in datasets:
+                raise ValueError(
+                    f"Required dataset '{name}' not found."
+                )
+
             if not isinstance(datasets[name], pd.DataFrame):
                 raise TypeError(
                     f"Dataset '{name}' must be a pandas DataFrame."
@@ -84,10 +82,13 @@ class RecommendationTrainingPipeline:
                 "Dataset 'tags' must be a pandas DataFrame."
             )
 
+        if "movieId" not in datasets["movies"].columns:
+            raise ValueError(
+                "Movies dataset must contain 'movieId'."
+            )
+
     def fit(self, datasets):
-        """
-        Split ratings and train the three recommendation models.
-        """
+        """Split ratings and train all recommendation models."""
 
         self._validate_datasets(datasets)
 
@@ -95,30 +96,31 @@ class RecommendationTrainingPipeline:
         movies = datasets["movies"]
         tags = datasets.get("tags")
 
-        print("\n========== TEMPORAL TRAIN-TEST SPLIT ==========")
+        # 1. Temporal three-way split
+        print("\n========== TEMPORAL THREE-WAY SPLIT ==========")
 
-        self.train_ratings, self.test_ratings = (
-            TemporalTrainTestSplitter.split(ratings)
-        )
+        (
+            self.train_ratings,
+            self.validation_ratings,
+            self.test_ratings,
+        ) = TemporalTrainTestSplitter.split_three_way(ratings)
 
         print(f"Training interactions: {len(self.train_ratings)}")
+        print(f"Validation interactions: {len(self.validation_ratings)}")
         print(f"Testing interactions: {len(self.test_ratings)}")
 
-        # Build the matrix using training ratings only.
-        # Include the full movie catalog so unrated movies
-        # retain their original matrix indices.
+        # 2. Build interaction matrix from training data only.
         print("\n========== BUILDING INTERACTION MATRIX ==========")
 
         (
             self.interaction_matrix,
             self.user_to_index,
-            self.movie_to_index
+            self.movie_to_index,
         ) = InteractionMatrixBuilder.build(
             self.train_ratings,
-            catalog_movie_ids=movies["movieId"].unique()
+            catalog_movie_ids=movies["movieId"].unique(),
         )
 
-        # Reverse mappings preserve original MovieLens IDs.
         self.index_to_user = {
             index: user_id
             for user_id, index in self.user_to_index.items()
@@ -129,52 +131,45 @@ class RecommendationTrainingPipeline:
             for movie_id, index in self.movie_to_index.items()
         }
 
-        print(
-            f"Matrix shape: {self.interaction_matrix.shape}"
-        )
-
-        print(
-            f"Matrix interactions: {self.interaction_matrix.nnz}"
-        )
+        print(f"Matrix shape: {self.interaction_matrix.shape}")
+        print(f"Matrix interactions: {self.interaction_matrix.nnz}")
 
         print(
             "Matrix sparsity: "
             f"{InteractionMatrixBuilder.calculate_sparsity(self.interaction_matrix):.2f}%"
         )
 
-        # 1. Collaborative filtering
+        # 3. Collaborative filtering: training data only.
         print("\n========== TRAINING COLLABORATIVE FILTERING ==========")
 
         self.collaborative_model = UserBasedCollaborativeFiltering(
-            k_neighbors=self.k_neighbors
+            k_neighbors=self.k_neighbors,
         )
 
-        self.collaborative_model.fit(
-            self.interaction_matrix
-        )
+        self.collaborative_model.fit(self.interaction_matrix)
 
-        # 2. Popularity-based recommendations
+        # 4. Popularity: training ratings only.
         print("\n========== TRAINING POPULARITY MODEL ==========")
 
         self.popularity_model = PopularityRecommender(
-            min_ratings=self.min_ratings
+            min_ratings=self.min_ratings,
         )
 
         self.popularity_model.fit(
             self.train_ratings,
-            movies
+            movies,
         )
 
-        # 3. Content-based recommendations
+        # 5. Content-based model: full metadata catalog.
         print("\n========== TRAINING CONTENT-BASED MODEL ==========")
 
         content_datasets = {
             "movies": movies,
-            "tags": tags
+            "tags": tags,
         }
 
         self.content_model = ContentBasedRecommenderPipeline(
-            max_features=self.max_features
+            max_features=self.max_features,
         )
 
         self.content_model.fit(content_datasets)
@@ -186,7 +181,6 @@ class RecommendationTrainingPipeline:
         return self
 
     def get_artifacts(self):
-
         if not self.is_fitted:
             raise RuntimeError(
                 "Training pipeline must be fitted first."
@@ -194,6 +188,7 @@ class RecommendationTrainingPipeline:
 
         return {
             "train_ratings": self.train_ratings,
+            "validation_ratings": self.validation_ratings,
             "test_ratings": self.test_ratings,
             "interaction_matrix": self.interaction_matrix,
             "user_to_index": self.user_to_index,
@@ -202,5 +197,5 @@ class RecommendationTrainingPipeline:
             "index_to_movie": self.index_to_movie,
             "collaborative_model": self.collaborative_model,
             "popularity_model": self.popularity_model,
-            "content_model": self.content_model
+            "content_model": self.content_model,
         }

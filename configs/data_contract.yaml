@@ -1,101 +1,85 @@
+
 datasets:
-
-  movies:
-    file: movies.csv
-
-    required_columns:
-      movieId: integer
-      title: string
-      genres: string
-
-    primary_key:
-      - movieId
-
-    nullable_columns: []
-
-    positive_columns:
-      - movieId
-
-    non_empty_columns:
-      - title
-      - genres
-
-    timestamp_columns: []
-
   ratings:
     file: ratings.csv
-
     required_columns:
+      - userId
+      - movieId
+      - rating
+      - timestamp
+    column_types:
       userId: integer
       movieId: integer
       rating: float
       timestamp: integer
-
     primary_key:
       - userId
       - movieId
-
-    nullable_columns: []
-
     positive_columns:
       - userId
       - movieId
-
-    non_empty_columns: []
-
-    timestamp_columns:
-      - timestamp
-
     rating:
       column: rating
       min: 0.5
       max: 5.0
       increment: 0.5
+    timestamp_columns:
+      - timestamp
+
+  movies:
+    file: movies.csv
+    required_columns:
+      - movieId
+      - title
+      - genres
+    column_types:
+      movieId: integer
+      title: string
+      genres: string
+    primary_key:
+      - movieId
+    positive_columns:
+      - movieId
+    non_empty_columns:
+      - title
 
   tags:
     file: tags.csv
-
     required_columns:
+      - userId
+      - movieId
+      - tag
+      - timestamp
+    column_types:
       userId: integer
       movieId: integer
       tag: string
       timestamp: integer
-
-    primary_key: []
-
-    nullable_columns: []
-
     positive_columns:
       - userId
       - movieId
-
     non_empty_columns:
       - tag
-
     timestamp_columns:
       - timestamp
 
   links:
     file: links.csv
-
     required_columns:
+      - movieId
+      - imdbId
+      - tmdbId
+    column_types:
       movieId: integer
       imdbId: integer
       tmdbId: float
-
-    primary_key:
-      - movieId
-
     nullable_columns:
       - tmdbId
-
+    primary_key:
+      - movieId
     positive_columns:
       - movieId
       - imdbId
-
-    non_empty_columns: []
-
-    timestamp_columns: []
 
 relationships:
   - child_dataset: ratings
@@ -117,7 +101,7 @@ metadata_rules:
   duplicate_movie_titles:
     dataset: movies
     column: title
-    severity: INFO
+    severity: WARNING
 
   missing_tmdb_ids:
     dataset: links

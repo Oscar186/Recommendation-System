@@ -41,7 +41,7 @@ def test_ingestion_validation_report(tmp_path):
 
     contract_path = (
         __import__("pathlib").Path(__file__).resolve().parents[1]
-        / "src" / "configs" / "data_contract.yaml"
+        / "configs" / "data_contract.yaml"
     )
 
     report_path = tmp_path / "reports" / "validation.csv"

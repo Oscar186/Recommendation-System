@@ -60,9 +60,12 @@ class DataValidator:
             f"Unsupported data type in contract: {expected_type}"
         )
 
+
     def _validate_schema(self, name, df, config):
         expected_columns = config["required_columns"]
+        column_types = config.get("column_types", {})
 
+        # Check missing and unexpected columns
         missing = set(expected_columns) - set(df.columns)
         unexpected = set(df.columns) - set(expected_columns)
 
@@ -74,11 +77,13 @@ class DataValidator:
             name, "Unexpected columns", len(unexpected), "WARNING"
         )
 
-        valid_columns = set(df.columns) - missing
+        # Only validate expected columns that actually exist
+        valid_columns = set(expected_columns) & set(df.columns)
 
-        for column, expected_type in expected_columns.items():
+        # Validate column data types
+        for column, expected_type in column_types.items():
 
-            if column not in df.columns:
+            if column not in valid_columns:
                 continue
 
             if not self._check_dtype(df[column], expected_type):
@@ -92,6 +97,7 @@ class DataValidator:
                 valid_columns.discard(column)
 
         return valid_columns
+
 
     def _validate_nulls(self, name, df, config, valid_columns):
         nullable = set(config.get("nullable_columns", []))
